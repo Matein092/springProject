@@ -1,0 +1,108 @@
+package com.taller1.RamirezMateo.back.service;
+
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+
+import com.taller1.RamirezMateo.back.DAOs.AutotransitionDao;
+import com.taller1.RamirezMateo.back.model.Autotransition;
+import com.taller1.RamirezMateo.back.model.Eventstatus;
+import com.taller1.RamirezMateo.back.repository.EventstatusRepository;
+import com.taller1.RamirezMateo.back.repository.FevInstitutionRepository;
+
+@Service
+public class AutotransitionServiceImp implements AutotransitionService{
+
+	private AutotransitionDao autotranDao;
+	private FevInstitutionRepository instRepo;
+	private EventstatusRepository eventRepo;
+	
+	@Autowired
+	public AutotransitionServiceImp(AutotransitionDao autotranRepo, FevInstitutionRepository instRepo, EventstatusRepository eventRepo) {
+		this.autotranDao = autotranRepo;
+		this.instRepo = instRepo;
+		this.eventRepo = eventRepo;
+	}
+	
+	@Override
+	public Autotransition saveAutotransition(long autotranId, String autotranIsactive, String autotranLogicaloperand,
+			String autotranName, long instId, long event1Id, long event2Id) throws RuntimeException {
+		if (autotranName.equalsIgnoreCase("")) {
+			throw new RuntimeException();
+		}
+		
+		if (!(autotranIsactive.equalsIgnoreCase("Y") || autotranIsactive.equalsIgnoreCase("N"))) {
+			throw new RuntimeException();
+		}
+		
+		if (!(autotranLogicaloperand.equalsIgnoreCase("OR") || autotranLogicaloperand.equalsIgnoreCase("AND"))) {
+			throw new RuntimeException();
+		}
+		
+		if (instRepo.findById(instId).isEmpty()) {
+			throw new RuntimeException();
+		}
+		
+		if (eventRepo.findById(event1Id).isEmpty() || eventRepo.findById(event2Id).isEmpty()) {
+			throw new RuntimeException();
+		}
+		
+		Eventstatus event1 = eventRepo.findById(event1Id).get();
+		Eventstatus event2 = eventRepo.findById(event2Id).get();
+		
+		Autotransition auto = new Autotransition();
+		auto.setAutotranId(autotranId);
+		auto.setAutotranIsactive(autotranIsactive);
+		auto.setAutotranLogicaloperand(autotranLogicaloperand);
+		auto.setAutotranName(autotranName);
+		auto.setInstInstId(instId);
+		auto.setEventstatus1(event1);
+		auto.setEventstatus2(event2);
+		
+		autotranDao.save(auto);
+		return auto;
+	}
+
+	@Override
+	public Autotransition editAutotransition(Autotransition autotransition) throws RuntimeException {
+		
+		Autotransition newAuto = new Autotransition();
+
+		newAuto.setAutotranIsactive(autotransition.getAutotranIsactive());
+		newAuto.setAutotranLogicaloperand(autotransition.getAutotranLogicaloperand());
+		newAuto.setAutotranName(autotransition.getAutotranName());
+		newAuto.setInstInstId(autotransition.getInstInstId());
+		newAuto.setEventstatus1(autotransition.getEventstatus1());
+		newAuto.setEventstatus2(autotransition.getEventstatus2());
+		
+		autotranDao.delete(autotransition);
+		autotranDao.save(newAuto);
+		return newAuto;
+	}
+	
+	@Override
+	public Iterable<Autotransition> findAll() {
+		return autotranDao.findAll();
+	}
+
+	@Override
+	public void save(Autotransition autotransition) {
+		autotranDao.save(autotransition);
+	}
+	
+	@Override
+	public void edit(Autotransition autotransition) {
+		autotranDao.edit(autotransition);
+	}
+
+	@Override
+	public Autotransition findById(long id) {
+		return autotranDao.findById(id);
+	}
+
+	@Override
+	public void delete(Autotransition autotransition) {
+		autotranDao.delete(autotransition);
+	}
+	
+}
